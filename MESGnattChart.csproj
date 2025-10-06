@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- 如果你還沒要做裁剪/原生AOT，先關閉 -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishAot>false</PublishAot>
+    <!-- 高 DPI（可選） -->
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>         <!-- 對應 EnableVisualStyles()，預設 true -->
+    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering> <!-- 對應 SetCompatibleTextRenderingDefault(false) -->
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 你的兩個頁面與其他靜態檔 -->
+    <Content Include="web\**\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3485.44" />
+
+    <PackageReference Include="EPPlus" Version="7.*" />
+  </ItemGroup>
+
+</Project>
