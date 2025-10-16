@@ -3,147 +3,160 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace MESGnattChart
 {
-    public class AnimatedSideMenu : ISideMenu
-    {
-        private readonly Panel panel;
-        private readonly System.Windows.Forms.Timer animationTimer;
-        private readonly List<Button> buttons = new();
-        private bool expanding;
-
-        private const int CollapsedWidth = 10;
-        private const int ExpandedWidth = 150;
-        private const int AnimationStep = 5;
-
-        public Control Control => panel;
-
-        public AnimatedSideMenu()
+        public class AnimatedSideMenu : ISideMenu
         {
-            panel = new Panel
+            private bool expanding = false;
+            private bool isAnimating = false;
+            private System.Windows.Forms.Timer animationTimer;
+            private System.Windows.Forms.Timer mouseLeaveCheckTimer;
+            private Panel panel;
+            private List<Button> buttons = new();
+            private const int CollapsedWidth = 10;
+            private const int ExpandedWidth = 200;
+            private const int AnimationStep = 10;
+
+            public Control Control => panel;
+
+            public AnimatedSideMenu()
             {
-                Width = CollapsedWidth,
-                Dock = DockStyle.Left,
-                BackColor = Color.LightSteelBlue
-            };
-
-            panel.MouseEnter += Panel_MouseEnter;
-            panel.MouseLeave += Panel_MouseLeave;
-
-            animationTimer = new System.Windows.Forms.Timer
-            {
-                Interval = 3
-            };
-            animationTimer.Tick += AnimationTimer_Tick;
-        }
-
-        public void AddLabel(string text, EventHandler? handler)
-        {
-            var label = new Label
-            {
-                Text = text,
-                Dock = DockStyle.Top,
-                Height = 40,
-                Visible = false,
-                BackColor = Color.LightBlue
-            };
-            panel.Controls.Add(label);
-            panel.Controls.SetChildIndex(label, 0);
-
-        }
-
-        public void AddButton(string text, EventHandler? onClick = null)
-        {
-            var btn = new Button
-            {
-                Text = text,
-                Dock = DockStyle.Top,
-                Height = 40,
-                Visible = false,
-                BackColor = Color.LightBlue
-            };
-
-            if (onClick != null)
-                btn.Click += onClick;
-
-            panel.Controls.Add(btn);
-            panel.Controls.SetChildIndex(btn, 0); // 新按鈕放最上方
-            buttons.Add(btn);
-        }
-
-        public void AddButton(string text, int index, EventHandler? onClick = null)
-        {
-            var btn = new Button
-            {
-                Text = text,
-                Dock = DockStyle.Top,
-                Height = 40,
-                FlatStyle = FlatStyle.Flat,
-                ForeColor = Color.White,
-                BackColor = Color.FromArgb(60, 60, 60),
-                TextAlign = ContentAlignment.MiddleLeft
-            };
-            if (onClick != null) btn.Click += onClick;
-
-            panel.Controls.Add(btn);
-            index = Math.Max(0, Math.Min(index, panel.Controls.Count - 1));
-            panel.Controls.SetChildIndex(btn, index);
-            buttons.Add(btn);
-        }
-
-        private void Panel_MouseEnter(object? sender, EventArgs e)
-        {
-            expanding = true;
-            animationTimer.Start();
-        }
-
-        private void Panel_MouseLeave(object? sender, EventArgs e)
-        {
-            var pos = panel.PointToClient(Cursor.Position);
-            if (pos.X < 0 || pos.X > panel.Width || pos.Y < 0 || pos.Y > panel.Height)
-            {
-                expanding = false;
-                animationTimer.Start();
-            }
-        }
-
-        private void AnimationTimer_Tick(object? sender, EventArgs e)
-        {
-            if (expanding)
-            {
-                if (panel.Width < ExpandedWidth)
+                panel = new Panel
                 {
-                    panel.Width = Math.Min(panel.Width + AnimationStep, ExpandedWidth);
+                    Width = CollapsedWidth,
+                    Dock = DockStyle.Left,
+                    BackColor = Color.LightSteelBlue
+                };
 
-                    if (panel.Width >= 100)
+                panel.MouseEnter += Panel_MouseEnter;
+                panel.MouseLeave += Panel_MouseLeave;
+
+                animationTimer = new System.Windows.Forms.Timer { Interval = 15 };
+                animationTimer.Tick += AnimationTimer_Tick;
+
+                mouseLeaveCheckTimer = new System.Windows.Forms.Timer { Interval = 300 };
+                mouseLeaveCheckTimer.Tick += MouseLeaveCheckTimer_Tick;
+            }
+
+            public Control GetPanel() => panel;
+
+            public void AddButton(string text, EventHandler? onClick = null)
+            {
+                var btn = new Button
+                {
+                    Text = text,
+                    Dock = DockStyle.Top,
+                    Height = 40,
+                    Visible = false,
+                    BackColor = Color.LightBlue
+                };
+
+                btn.MouseEnter += Panel_MouseEnter;
+                btn.MouseLeave += Panel_MouseLeave;
+
+                if (onClick != null)
+                    btn.Click += onClick;
+
+                panel.Controls.Add(btn);
+                panel.Controls.SetChildIndex(btn, 0);
+                buttons.Add(btn);
+            }
+
+            public void AddButton(string text, int index, EventHandler? onClick = null)
+            {
+                var btn = new Button
+                {
+                    Text = text,
+                    Dock = DockStyle.Top,
+                    Height = 40,
+                    FlatStyle = FlatStyle.Flat,
+                    ForeColor = Color.White,
+                    BackColor = Color.FromArgb(60, 60, 60),
+                    TextAlign = ContentAlignment.MiddleLeft
+                };
+                if (onClick != null) btn.Click += onClick;
+
+                panel.Controls.Add(btn);
+                index = Math.Max(0, Math.Min(index, panel.Controls.Count - 1));
+                panel.Controls.SetChildIndex(btn, index);
+                buttons.Add(btn);
+            }
+
+            private void Panel_MouseEnter(object? sender, EventArgs e)
+            {
+                if (!expanding)
+                {
+                    expanding = true;
+                    StartAnimation();
+                }
+            }
+
+            private void Panel_MouseLeave(object? sender, EventArgs e)
+            {
+                // 啟動延遲檢查
+                mouseLeaveCheckTimer.Start();
+            }
+
+            private void MouseLeaveCheckTimer_Tick(object? sender, EventArgs e)
+            {
+                var mousePos = Cursor.Position;
+                var insidePanel = panel.Bounds.Contains(panel.PointToClient(mousePos));
+
+                bool insideAnyButton = buttons.Any(btn =>
+                    btn.Bounds.Contains(btn.PointToClient(mousePos)));
+
+                if (!insidePanel && !insideAnyButton)
+                {
+                    expanding = false;
+                    StartAnimation();
+                }
+
+                mouseLeaveCheckTimer.Stop();
+            }
+
+            private void StartAnimation()
+            {
+                if (!isAnimating)
+                {
+                    isAnimating = true;
+                    animationTimer.Start();
+                }
+            }
+
+            private void AnimationTimer_Tick(object? sender, EventArgs e)
+            {
+                if (expanding)
+                {
+                    if (panel.Width < ExpandedWidth)
                     {
-                        foreach (var btn in buttons)
-                            btn.Visible = true;
+                        panel.Width = Math.Min(panel.Width + AnimationStep, ExpandedWidth);
+                        if (panel.Width >= 100)
+                            foreach (var btn in buttons)
+                                btn.Visible = true;
+                    }
+                    else
+                    {
+                        animationTimer.Stop();
+                        isAnimating = false;
                     }
                 }
                 else
                 {
-                    animationTimer.Stop();
-                }
-            }
-            else
-            {
-                if (panel.Width > CollapsedWidth)
-                {
-                    panel.Width = Math.Max(panel.Width - AnimationStep, CollapsedWidth);
-
-                    if (panel.Width <= 100)
+                    if (panel.Width > CollapsedWidth)
                     {
-                        foreach (var btn in buttons)
-                            btn.Visible = false;
+                        panel.Width = Math.Max(panel.Width - AnimationStep, CollapsedWidth);
+                        if (panel.Width <= 100)
+                            foreach (var btn in buttons)
+                                btn.Visible = false;
                     }
-                }
-                else
-                {
-                    animationTimer.Stop();
+                    else
+                    {
+                        animationTimer.Stop();
+                        isAnimating = false;
+                    }
                 }
             }
         }
-    }
 }

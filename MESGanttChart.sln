@@ -1,9 +1,9 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36518.9 d17.14
+VisualStudioVersion = 17.14.36518.9
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MESGnattChart", "MESGnattChart.csproj", "{63951FE2-7629-4ABE-94B1-696045F11120}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MESGanttChart", "MESGanttChart.csproj", "{63951FE2-7629-4ABE-94B1-696045F11120}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

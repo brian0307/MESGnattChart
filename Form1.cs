@@ -24,7 +24,7 @@ namespace MESGnattChart
         public Form1()
         {
             InitializeComponent();
-            this.Text = "Excel ? MES Gantt Demo (.NET 8)";
+            this.Text = "Gantt";
             this.Load += Form1_Load;
 
             sideMenu = new AnimatedSideMenu();
